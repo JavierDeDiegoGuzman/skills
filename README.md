@@ -19,3 +19,16 @@ Piezas del visual: veredicto, cifras clave, serie, reparto, ranking, antes y des
 Instalación: copia o enlaza `respuesta-visual/` en la carpeta de skills de tu agente (`~/.agents/skills`, `~/.claude/skills`…) y añade a tus instrucciones globales algo como:
 
 > En T3 Code (si tienes `html_render`), elige el formato de cada respuesta con la skill `respuesta-visual` cuando tenga desglose, cifras, comparación, opciones, estado, flujo o capturas. Si te escribe otro agente o eres un subagente, responde en texto.
+
+## show-me
+
+Explica con diagramas Mermaid, en el chat de T3, el tema de la conversación. Está pensada sobre todo para entender un cambio o una PR antes de aprobarlo:
+
+1. Flujo antes → después, con lo nuevo en verde y lo que sale en rojo.
+2. Diagrama de secuencia del caso principal y uno por caso de uso.
+3. El código clave en `diff`.
+4. Si es una PR, cómo se comprobó: tests, CI y lo que falta probar.
+
+Úsala con `/show-me`. Lo que escribas detrás se suma al kit, por ejemplo `/show-me con capturas`. Saca un HTML (con `respuesta-visual`) solo si lo pides o si hacen falta capturas o una maqueta.
+
+Instalación: enlaza `show-me/` en la carpeta de skills de tu agente (`~/.claude/skills`, `~/.agents/skills`…).

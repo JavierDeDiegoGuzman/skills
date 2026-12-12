@@ -1,83 +1,83 @@
 ---
 name: show-me
-description: Explicar con diagramas el tema de la conversación, sobre todo un cambio o una PR antes de aprobarlo: flujo antes y después, diagrama de secuencia, diff del código y cómo se comprobó. Diagramas Mermaid en el chat de T3.
+description: Revisar planes y PRs desde el problema de producto hasta la persistencia. Mostrar el antes y el después con Mermaid, wireframes, capturas, mocks y diffs de pseudocódigo, APIs, tipos y esquemas.
 disable-model-invocation: true
 ---
 
 # show-me
 
-Explica con diagramas el tema de la conversación. Casi siempre es un cambio, un plan o una PR que la persona tiene que entender antes de aprobarlo.
+Ayúdame a decidir si doy luz verde a un plan o apruebo una PR. La revisión por sí sola no autoriza implementar, aprobar, fusionar ni desplegar.
 
-## Idioma
+## Identifica qué revisamos
 
-- Escribe en el idioma de la conversación, aunque esta skill esté en otro.
-- En español, usa lenguaje claro (UNE-ISO 24495-1): frases cortas, voz activa y la misma palabra para la misma cosa.
-- Los nombres técnicos van tal cual: funciones, rutas, tablas, servicios y PRs.
-- Sin preámbulo. Cada diagrama lleva encima una o dos frases que dicen qué muestra.
+- **Plan** si revisamos una propuesta. Contrástala con el código actual.
+- **PR** si revisamos cambios implementados. Lee el diff contra su base, el código afectado, los tests y los checks del último commit.
+- Si hay plan y PR del mismo cambio, revisa la PR contra el plan. Señala las diferencias y su impacto.
+- Usa el objeto del que hablamos. Si hay varios candidatos y la elección cambia la revisión, pregunta cuál.
+- «Otra vez» o «again» actualiza la revisión y destaca qué cambió desde la anterior. Una petición concreta puede acotar la respuesta.
 
-## Medio
+## Abre siempre con el contexto de producto
 
-- **Mermaid en el chat, por defecto.** T3 los dibuja en escritorio y en el móvil.
-- **HTML** solo cuando la persona lo pide o hace falta algo que Mermaid no da: capturas, una maqueta pulsable o una tabla con cifras. Monta ese HTML con la skill `respuesta-visual`, dibuja los Mermaid dentro con `mermaid@11.4.1` y guárdalo en `~/visuales/AAAA-MM-DD-show-me-<tema>.html`.
-- **Bloques de texto** (diff, árbol de llamadas, árbol de ficheros, pseudocódigo) para lo que es código o estructura, no un flujo.
+En pocas frases, cuenta quién intenta hacer qué, qué ocurre hoy y qué resultado necesita. Usa un ejemplo real del hilo, la tarea o el código. Para un fallo, distingue el reporte, la causa confirmada y las hipótesis. Si el cambio es interno, explica qué fallo evita o qué garantía aporta.
 
-## Si es un cambio o una PR: el kit
+Si hay varios cambios, enuméralos por comportamiento. Desarrolla cada bloque en ese orden. Sigue el mismo ejemplo desde la pantalla hasta el dato guardado. Explica por qué cada decisión técnica resuelve el problema.
 
-Muestra estas piezas, en este orden. Quita solo las que no aporten nada.
+## Qué enseñar en cada bloque
 
-1. **Qué cambia: flujo antes → después.** Dos `flowchart TD`, o uno con dos `subgraph` («Antes» y «Después»). En el «después», marca lo nuevo en verde y lo que sale en rojo (ver «Diff de un diagrama», abajo).
-2. **Cómo funciona: diagrama de secuencia** del caso principal, con los participantes reales (servicios, colas, tablas). Usa `alt` para los casos de error que importan.
-3. **Un diagrama por caso de uso.** Si el cambio toca varios casos (reintento, fallo, caso nuevo), haz uno para cada caso en vez de un diagrama que lo mezcle todo.
-4. **El código clave en `diff`.** Solo las líneas que explican el cambio. Pon encima la ruta con `archivo:línea`.
-5. **Si es una PR: cómo se comprobó.**
-   - Tests añadidos o cambiados, y qué caso cubre cada uno.
-   - Estado del CI.
-   - Lo que nadie ha probado todavía, por ejemplo en producción o con datos reales.
+Revisa todas las capas. Muestra las que cambian o explican la decisión. Si una capa importante queda intacta, confírmalo en una línea tras comprobarlo. Distingue «sin cambios» de «sin verificar». Agrupa los contratos compartidos para evitar repeticiones.
 
-   Léelo en el diff y en los checks. No lo deduzcas.
+### 1. Qué ve y hace la persona
 
-Para estados (`pending → running → done`), añade un `stateDiagram-v2`.
+- **Plan.** Si cambia la estructura o la navegación, dibuja un wireframe de la pantalla actual y la propuesta. Incluye jerarquía, acciones y destinos. Si importa el aspecto final, añade un mock. Si importa la interacción, hazlo pulsable. Rotula las propuestas.
+- **PR.** Muestra capturas reales de página completa por pantalla y estado modificado. Empareja antes y después cuando puedas reproducir ambos. Añade un recorte si el detalle es pequeño. Indica entorno y datos de prueba. Si falta una captura, explica el motivo. Puedes añadir un wireframe o mock rotulado, pero sigue pendiente verificar la interfaz real.
+- Pon cada imagen junto a la explicación del cambio. Incluye estados vacíos, errores y permisos cuando cambien.
 
-## Diff de un diagrama
+### 2. Cómo funciona · Mermaid
 
-Para comparar el antes y el después de un flujo:
+Usa todos los diagramas que aporten información distinta. Pueden aparecer los tres en el mismo bloque. Escribe una frase sobre cada uno que explique qué debe mirar la persona.
 
-```mermaid
-flowchart TD
-    A[POST mensaje] --> B[API guarda el run]
-    B --> C[Cloud Tasks]:::added
-    C --> D[Worker ejecuta]:::added
-    B -.-> X[Fiber dentro de la API]:::removed
-    classDef added fill:#16a34a22,stroke:#16a34a
-    classDef removed fill:#dc262622,stroke:#dc2626,stroke-dasharray:4 3
-```
+- `flowchart TD` para el recorrido antes y después, con las decisiones que abren caminos distintos. Marca altas en verde y bajas en rojo discontinuo. Identifícalas también con texto.
+- `sequenceDiagram` para seguir una acción entre la UI, HTTP, servicios, colas y almacenamiento. Nombra las llamadas y respuestas. Usa `alt` para fallos relevantes y `loop` para reintentos.
+- `stateDiagram-v2` para estados, eventos, condiciones y transiciones que ahora se permiten o se impiden. Distingue el estado visual del persistido.
 
-- Verde (`added`): lo nuevo.
-- Rojo y discontinuo (`removed`): lo que sale.
-- Sin clase: lo que no cambia.
+Usa los nombres del código y los límites reales. En móvil, divide flujos de más de 12 nodos y secuencias demasiado anchas. Separa casos si cambia el resultado.
 
-## Reglas de los diagramas
+### 3. Qué regla cambia · diff de pseudocódigo
 
-- **Primero el móvil.** Usa `flowchart TD`, no `LR`. Deja 12 nodos como mucho por diagrama y etiquetas cortas. Corta con `<br/>` si una etiqueta pasa de 4 palabras.
-- Usa nombres reales: servicios, colas, tablas y endpoints del código, no «Servicio A».
-- Pon las cifras que importan en el propio nodo o en la flecha: timeouts, reintentos, límites.
+Cuando cambia la lógica, muestra por defecto un bloque `diff` con pseudocódigo. Usa `-` para la regla anterior y `+` para la nueva. Conserva condiciones, orden, errores y efectos que cambien el resultado. Recorre un ejemplo con la misma entrada antes y después. Enlaza la implementación real con archivo y línea. Añade código literal solo si su forma exacta importa.
 
-## Otros temas (no un cambio)
+### 4. Qué contratos cambian · antes → después
 
-Elige la vista más pequeña que lo aclare:
+Muestra las firmas o estructuras relevantes en bloques `diff`. Explica qué consumidor debe adaptarse y si sigue funcionando el anterior.
 
-| Tema | Vista |
-| --- | --- |
-| Flujo entre componentes | Mermaid `sequenceDiagram` o `flowchart TD` |
-| Llamadas en tiempo de ejecución | árbol de llamadas en `text` |
-| Estructura de UI | árbol de componentes en `tsx`, con estado y ruta del fichero |
-| Qué fichero hace qué | árbol de ficheros en `text` |
-| Lógica o algoritmo | pseudocódigo en `text` |
+- **Servicios importantes.** Método, parámetros, retorno y errores. Señala quién lo llama y dónde cambia la responsabilidad.
+- **HTTP.** Método y ruta, permisos, parámetros, cuerpo, respuesta y códigos de error afectados. Usa un ejemplo mínimo de petición y respuesta cuando cambie el formato.
+- **Tipos y schemas.** Campos añadidos o retirados, variantes, opcionalidad, nulabilidad, valores por defecto y validaciones. Distingue el tipo en código del schema que valida los datos en ejecución.
 
-## Argumentos
+### 5. Qué queda guardado
 
-Lo que la persona escribe tras `/show-me` se suma al kit, no lo sustituye. Por ejemplo:
+- Compara la tabla o el documento antes y después. Usa un diff de esquema para columnas, tipos, claves, restricciones e índices afectados. Si cambia un JSON dentro de la misma columna, muestra el formato de ambos valores.
+- Enseña una fila o documento de ejemplo antes y después. Explica qué ocurre con registros existentes, nuevas escrituras y lectores antiguos.
+- Comprueba migración, relleno de datos, orden de despliegue y reversión cuando correspondan. Distingue la migración escrita de la aplicada. Usa `erDiagram` si cambian relaciones y ayuda a entenderlas.
 
-- «con capturas»: pasa a HTML.
-- «state charts»: añade un `stateDiagram-v2`.
-- «cómo se haría»: diff del código propuesto sobre los ficheros reales.
+## Cómo cerrar la revisión
+
+### Plan · ¿Merece la pena implementarlo así?
+
+Contrasta la propuesta con el código actual. Marca como propuestos los contratos, esquemas y cambios de lógica futuros. Si el plan deja algo abierto, identifícalo. Si propones una solución, explica su coste y la alternativa relevante.
+
+Expón el riesgo que podría invalidar el plan. Define criterios de aceptación con acción y resultado esperado, incluido el caso de fallo. Recomienda seguir, ajustar o descartar. Si queda una decisión, formula la pregunta y recomienda una opción.
+
+### PR · ¿Qué puedo aprobar con la evidencia disponible?
+
+1. **Alcance real.** Identifica la PR y el commit revisado. Compara lo solicitado con lo implementado. Destaca omisiones y cambios ajenos al objetivo.
+2. **Comprobación.** Relaciona cada criterio con su test o prueba manual y su resultado. Distingue tests escritos de tests ejecutados. Indica el CI del commit revisado y qué sigue sin verificar.
+3. **Decisión.** Recomienda aprobar, pedir cambios o esperar una comprobación concreta. Para cada bloqueo, indica el escenario, el impacto, la evidencia y la corrección mínima. Separa las mejoras opcionales.
+
+Si falta acceso al diff o a los checks, delimita la conclusión. No deduzcas que algo funciona porque el CI esté verde.
+
+## Cómo mostrarlo
+
+- Escribe en el idioma de la conversación. Usa frases cortas y nombres reales. Empieza por el caso de producto.
+- Usa Mermaid y bloques de código en el chat de T3. Para wireframes sencillos usa texto monoespaciado. Para capturas usa imágenes ampliables.
+- Para una maqueta, una comparación interactiva o un informe HTML solicitado, usa `respuesta-visual`. Guarda el HTML en `~/visuales/AAAA-MM-DD-show-me-<tema>.html`.

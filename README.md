@@ -22,13 +22,13 @@ Instalación: copia o enlaza `respuesta-visual/` en la carpeta de skills de tu a
 
 ## show-me
 
-Explica con diagramas Mermaid, en el chat de T3, el tema de la conversación. Está pensada sobre todo para entender un cambio o una PR antes de aprobarlo:
+Usa `$show-me` en T3 para revisar un plan antes de implementarlo o una PR antes de aprobarla. La skill parte del problema de producto y sigue un ejemplo desde la interfaz hasta los datos guardados.
 
-1. Flujo antes → después, con lo nuevo en verde y lo que sale en rojo.
-2. Diagrama de secuencia del caso principal y uno por caso de uso.
-3. El código clave en `diff`.
-4. Si es una PR, cómo se comprobó: tests, CI y lo que falta probar.
+- En un plan, muestra wireframes o mocks, decisiones técnicas, riesgos y criterios de aceptación.
+- En una PR, contrasta el diff con el objetivo, muestra capturas reales de la interfaz modificada y comprueba las pruebas y el CI del commit revisado.
 
-Úsala con `/show-me`. Lo que escribas detrás se suma al kit, por ejemplo `/show-me con capturas`. Saca un HTML (con `respuesta-visual`) solo si lo pides o si hacen falta capturas o una maqueta.
+Según el cambio, incluye diagramas Mermaid de flujo, secuencia y estados, y diffs de pseudocódigo, APIs, tipos y esquemas de persistencia. Cierra con una recomendación.
+
+Puedes acotar la revisión con `$show-me solo los cambios de API` o pedir las novedades con `$show-me again`.
 
 Instalación: enlaza `show-me/` en la carpeta de skills de tu agente (`~/.claude/skills`, `~/.agents/skills`…).

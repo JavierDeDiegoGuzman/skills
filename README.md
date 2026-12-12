@@ -32,3 +32,11 @@ Según el cambio, incluye diagramas Mermaid de flujo, secuencia y estados, y dif
 Puedes acotar la revisión con `$show-me solo los cambios de API` o pedir las novedades con `$show-me again`.
 
 Instalación: enlaza `show-me/` en la carpeta de skills de tu agente (`~/.claude/skills`, `~/.agents/skills`…).
+
+## try-me
+
+Usa `$try-me` para probar una rama, una PR o una maqueta. El agente prepara datos, comprueba los enlaces y explica qué acción probar. Puedes pedirle «regenera las URLs» o «cierra el entorno» en el mismo hilo.
+
+En Proxus aprovecha el entorno del worktree y los casos QA de UGC. El selector temporal de desarrollo permite elegir solo los casos relevantes. Consulta [la guía de Proxus](try-me/references/proxus.md).
+
+Instalación local desde la raíz de este repositorio con `ln -s "$PWD/try-me" ~/.agents/skills/try-me`.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Try me"
+  short_description: "Prepara entornos y casos listos para probar"
+  default_prompt: "Usa $try-me para dejarme probar los cambios de esta rama."
